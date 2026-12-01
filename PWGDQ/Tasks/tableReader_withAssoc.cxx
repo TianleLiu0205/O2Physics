@@ -1295,7 +1295,15 @@ struct AnalysisSameEventPairing {
   o2::base::MatLayerCylSet* fLUT = nullptr;
   int fCurrentRun; // needed to detect if the run changed and trigger update of calibrations etc.
 
-  OutputObj<THashList> fOutputList{"output"};
+  // OutputObj<THashList> fOutputList{"output"};
+
+  OutputObj<THashList> fOutputSEPM{"output_SEPM"};
+  OutputObj<THashList> fOutputSEPP{"output_SEPP"};
+  OutputObj<THashList> fOutputSEMM{"output_SEMM"};
+  OutputObj<THashList> fOutputMEPM{"output_MEPM"};
+  OutputObj<THashList> fOutputMEPP{"output_MEPP"};
+  OutputObj<THashList> fOutputMEMM{"output_MEMM"};
+  OutputObj<THashList> fOutputOther{"output_other"};
 
   struct : ConfigurableGroup {
     Configurable<std::string> track{"cfgTrackCuts", "jpsiO2MCdebugCuts2", "Comma separated list of barrel track cuts"};
@@ -1702,9 +1710,47 @@ struct AnalysisSameEventPairing {
       }
       dqhistograms::AddHistogramsFromJSON(fHistMan, fConfigAddJSONHistograms.value.c_str()); // ad-hoc histograms via JSON
       VarManager::SetUseVars(fHistMan->GetUsedVars());                                       // provide the list of required variables so that VarManager knows what to fill
-      fOutputList.setObject(fHistMan->GetMainHistogramList());
+      // fOutputList.setObject(fHistMan->GetMainHistogramList());//here
+      setupSplitOutputs();
     }
   }
+
+  void setupSplitOutputs()
+  {
+    auto makeList = [](OutputObj<THashList>& output) {
+      auto* list = new THashList();
+      list->SetOwner(false); // HistogramManager owns the histogram classes.
+      output.setObject(list);
+      return list;
+    };
+
+    struct Group {
+      const char* prefix;
+      THashList* list;
+    };
+
+    const Group groups[] = {
+      {"PairsBarrelSEPM_", makeList(fOutputSEPM)},
+      {"PairsBarrelSEPP_", makeList(fOutputSEPP)},
+      {"PairsBarrelSEMM_", makeList(fOutputSEMM)},
+      {"PairsBarrelMEPM_", makeList(fOutputMEPM)},
+      {"PairsBarrelMEPP_", makeList(fOutputMEPP)},
+      {"PairsBarrelMEMM_", makeList(fOutputMEMM)},
+    };
+    auto* other = makeList(fOutputOther);
+
+    for (auto* histClass : *fHistMan->GetMainHistogramList()) {
+      const TString name(histClass->GetName());
+      auto* destination = other;
+      for (const auto& group : groups) {
+        if (name.BeginsWith(group.prefix)) {
+          destination = group.list;
+          break;
+        }
+      }
+      destination->Add(histClass);
+    }
+  }//here
 
   void initParamsFromCCDB(uint64_t timestamp, int runNumber, bool withTwoProngFitter = true)
   {
