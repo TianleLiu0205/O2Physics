@@ -5920,7 +5920,16 @@ void VarManager::FillPairVn(T1 const& t1, T2 const& t2, float* values)
     ROOT::Math::XYZVector zaxisFT0A = ROOT::Math::XYZVector(TMath::Cos(Psi2B), TMath::Sin(Psi2B), 0).Unit();
     values[kCosThetaStarFT0A] = v_CM.Dot(zaxisFT0A);
 
-    ROOT::Math::XYZVector zaxisFT0C = ROOT::Math::XYZVector(TMath::Cos(Psi2C), TMath::Sin(Psi2C), 0).Unit();
+    // Quantization axis normal to the FT0C second-order event plane.
+    ROOT::Math::XYZVector zaxisFT0C =
+        ROOT::Math::XYZVector(
+            -TMath::Sin(Psi2C),
+             TMath::Cos(Psi2C),
+             0.).Unit();
+    
+    values[kCosThetaStarFT0C] = v_CM.Dot(zaxisFT0C);
+    values[kAbsCosThetaStarFT0C] = std::abs(values[kCosThetaStarFT0C]);
+    values[kCos2ThetaStarFT0C] =values[kCosThetaStarFT0C] * values[kCosThetaStarFT0C];
     values[kCosThetaStarFT0C] = v_CM.Dot(zaxisFT0C);
     values[kAbsCosThetaStarFT0C] = std::abs(values[kCosThetaStarFT0C]);
     values[kCos2ThetaStarFT0C] = values[kCosThetaStarFT0C] * values[kCosThetaStarFT0C];
