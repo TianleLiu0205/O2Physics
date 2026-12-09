@@ -4467,7 +4467,7 @@ void VarManager::FillPairMC(T1 const& t1, T2 const& t2, float* values)
 
     if (fgUsedVars[kMCCosThetaStarFT0A]) { ROOT::Math::XYZVector zaxisFT0A = ROOT::Math::XYZVector(TMath::Cos(values[kPsi2B]), TMath::Sin(values[kPsi2B]), 0).Unit(); values[kMCCosThetaStarFT0A] = v_CM.Dot(zaxisFT0A); }
 
-    if (fgUsedVars[kMCCosThetaStarFT0C]) { ROOT::Math::XYZVector zaxisFT0C = ROOT::Math::XYZVector(TMath::Cos(values[kPsi2C]), TMath::Sin(values[kPsi2C]), 0).Unit(); values[kMCCosThetaStarFT0C] = v_CM.Dot(zaxisFT0C); }
+    if (fgUsedVars[kMCCosThetaStarFT0C]) { ROOT::Math::XYZVector zaxisFT0C = ROOT::Math::XYZVector(TMath::Sin(values[kPsi2C]),  TMath::Cos(values[kPsi2C]), 0.).Unit(); values[kMCCosThetaStarFT0C] = v_CM.Dot(zaxisFT0C); }
   }
 }//here
 
