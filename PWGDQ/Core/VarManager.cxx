@@ -96,6 +96,10 @@ void VarManager::SetVariableDependencies()
   // Set as used variables on which other variables calculation depends
   //
 
+  if (fgUsedVars[kAbsCosThetaStarBeam] || fgUsedVars[kCos2ThetaStarBeam]) { // 喵
+    fgUsedVars[kCosThetaStarBeam] = true; // 喵
+  } // 喵
+
   if (fgUsedVars[kCos2ThetaStarRandom]) {
     fgUsedVars[kCosThetaStarRandom] = true;
   }
@@ -1609,6 +1613,12 @@ void VarManager::SetDefaultVarNames()
   fgVariableUnits[kAbsCosThetaStarFT0C] = "";
   fgVariableNames[kCos2ThetaStarFT0C] = "cos^{2}#it{#theta}^{*}_{FT0C}";
   fgVariableUnits[kCos2ThetaStarFT0C] = "";
+  fgVariableNames[kCosThetaStarBeam] = "cos#it{#theta}^{*}_{beam}"; // 喵
+  fgVariableUnits[kCosThetaStarBeam] = ""; // 喵
+  fgVariableNames[kAbsCosThetaStarBeam] = "|cos#it{#theta}^{*}_{beam}|"; // 喵
+  fgVariableUnits[kAbsCosThetaStarBeam] = ""; // 喵
+  fgVariableNames[kCos2ThetaStarBeam] = "cos^{2}#it{#theta}^{*}_{beam}"; // 喵
+  fgVariableUnits[kCos2ThetaStarBeam] = ""; // 喵
   fgVariableNames[kMCCosThetaStarRandom] ="MC cos#it{#theta}^{*}_{Random}";
   fgVariableUnits[kMCCosThetaStarRandom] = "";//here
   fgVariableNames[kCosThetaStarRandom] = "cos#it{#theta}^{*}_{Random}";
@@ -1619,6 +1629,8 @@ void VarManager::SetDefaultVarNames()
   fgVariableUnits[kMCCosThetaStar] = "";
   fgVariableNames[kMCCosThetaStarFT0C] = "MC cos#it{#theta}^{*}_{FT0C}";
   fgVariableUnits[kMCCosThetaStarFT0C] = "";
+  fgVariableNames[kMCCosThetaStarBeam] = "MC cos#it{#theta}^{*}_{beam}"; // 喵
+  fgVariableUnits[kMCCosThetaStarBeam] = ""; // 喵
   fgVariableNames[kMCCosThetaStarFT0A] = "MC cos#it{#theta}^{*}_{FT0A}";
   fgVariableUnits[kMCCosThetaStarFT0A] = "";
   fgVariableNames[kMCCosThetaStarTPC] = "MC cos#it{#theta}^{*}_{TPC}";
@@ -2462,11 +2474,15 @@ void VarManager::SetDefaultVarNames()
 
   fgVarNamesMap["kAbsCosThetaStarFT0C"] = kAbsCosThetaStarFT0C;
   fgVarNamesMap["kCos2ThetaStarFT0C"] = kCos2ThetaStarFT0C;
+  fgVarNamesMap["kCosThetaStarBeam"] = kCosThetaStarBeam; // 喵
+  fgVarNamesMap["kAbsCosThetaStarBeam"] = kAbsCosThetaStarBeam; // 喵
+  fgVarNamesMap["kCos2ThetaStarBeam"] = kCos2ThetaStarBeam; // 喵
   fgVarNamesMap["kMCCosThetaStarRandom"] = kMCCosThetaStarRandom;//here
   fgVarNamesMap["kCosThetaStarRandom"] = kCosThetaStarRandom;
   fgVarNamesMap["kCos2ThetaStarRandom"] = kCos2ThetaStarRandom;
   fgVarNamesMap["kMCCosThetaStar"] = kMCCosThetaStar;
   fgVarNamesMap["kMCCosThetaStarFT0C"] = kMCCosThetaStarFT0C;
+  fgVarNamesMap["kMCCosThetaStarBeam"] = kMCCosThetaStarBeam; // 喵
   fgVarNamesMap["kMCCosThetaStarFT0A"] = kMCCosThetaStarFT0A;
   fgVarNamesMap["kMCCosThetaStarTPC"] = kMCCosThetaStarTPC;
   fgVarNamesMap["kPairWeight"] = kPairWeight;

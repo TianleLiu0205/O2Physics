@@ -2392,6 +2392,11 @@ struct AnalysisSameEventPairing {
 
       FinalStateMcParticleIndices.clear();
 
+      // Pair-generator histograms must use the current matched event's centrality.
+      VarManager::ResetValues(VarManager::kNTFWiseVariables, VarManager::kNEventWiseVariables); // 喵
+      VarManager::FillEvent<gkEventFillMapWithCov>(event); // 喵
+      VarManager::FillEvent<VarManager::ObjTypes::ReducedEventMC>(event.reducedMCevent()); // 喵
+
       auto groupedMCTracks = mcTracks.sliceBy(perReducedMcEvent, event.reducedMCeventId());
       groupedMCTracks.bindInternalIndicesTo(&mcTracks);
 

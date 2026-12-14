@@ -739,6 +739,7 @@ class VarManager : public TObject
     kMCCosThetaRM,
     kMCCosThetaStar,
     kMCCosThetaStarFT0C,
+    kMCCosThetaStarBeam, // 喵
     kMCCosThetaStarFT0A,
     kMCCosThetaStarRandom,//here, random 
     kMCCosThetaStarTPC,//here
@@ -802,6 +803,9 @@ class VarManager : public TObject
     kDeltaPhiEPFT0C, // (phi_pair - Psi2_FT0C), wrapped to [0, pi) here
     kAbsCosThetaStarFT0C,
     kCos2ThetaStarFT0C,
+    kCosThetaStarBeam, // 喵
+    kAbsCosThetaStarBeam, // 喵
+    kCos2ThetaStarBeam, // 喵
     kCosThetaStarRandom,
     kCos2ThetaStarRandom,
     kCosPhiVP,
@@ -3547,6 +3551,15 @@ void VarManager::FillPair(T1 const& t1, T2 const& t2, float* values)
   values[kEta2] = t2.eta();
   values[kPhi2] = t2.phi();
 
+  if (fgUsedVars[kCosThetaStarBeam] || fgUsedVars[kAbsCosThetaStarBeam] || fgUsedVars[kCos2ThetaStarBeam]) { // 喵
+    // Fixed Cartesian beam axis in the pair rest frame: n = (0, 0, 1).
+    ROOT::Math::Boost boostv12{v12.BoostToCM()}; // 喵
+    const auto beamMomentum = boostv12(t1.sign() > 0 ? v1 : v2).Vect(); // 喵
+    values[kCosThetaStarBeam] = beamMomentum.Mag2() > 0. ? beamMomentum.Unit().Z() : -999.f; // 喵
+    values[kAbsCosThetaStarBeam] = beamMomentum.Mag2() > 0. ? std::abs(values[kCosThetaStarBeam]) : -999.f; // 喵
+    values[kCos2ThetaStarBeam] = beamMomentum.Mag2() > 0. ? values[kCosThetaStarBeam] * values[kCosThetaStarBeam] : -999.f; // 喵
+  } // 喵
+
   if (fgUsedVars[kDeltaPhiPair2]) {
     double phipair2 = v1.Phi() - v2.Phi();
     if (phipair2 > 3 * TMath::Pi() / 2) {
@@ -4020,6 +4033,15 @@ void VarManager::FillPairME(T1 const& t1, T2 const& t2, float* values)
   values[kEta2] = t2.eta();
   values[kPhi2] = t2.phi();
 
+  if (fgUsedVars[kCosThetaStarBeam] || fgUsedVars[kAbsCosThetaStarBeam] || fgUsedVars[kCos2ThetaStarBeam]) { // 喵
+    // Use the same fixed beam axis and positive-daughter convention as same-event pairs.
+    ROOT::Math::Boost boostv12{v12.BoostToCM()}; // 喵
+    const auto beamMomentum = boostv12(t1.sign() > 0 ? v1 : v2).Vect(); // 喵
+    values[kCosThetaStarBeam] = beamMomentum.Mag2() > 0. ? beamMomentum.Unit().Z() : -999.f; // 喵
+    values[kAbsCosThetaStarBeam] = beamMomentum.Mag2() > 0. ? std::abs(values[kCosThetaStarBeam]) : -999.f; // 喵
+    values[kCos2ThetaStarBeam] = beamMomentum.Mag2() > 0. ? values[kCosThetaStarBeam] * values[kCosThetaStarBeam] : -999.f; // 喵
+  } // 喵
+
   if (fgUsedVars[kDeltaPhiPair2]) {
     double phipair2ME = v1.Phi() - v2.Phi();
     if (phipair2ME > 3 * TMath::Pi() / 2) {
@@ -4286,6 +4308,13 @@ void VarManager::FillPairMC(T1 const& t1, T2 const& t2, float* values)
   values[kMCEta2] = t2.eta();
   values[kMCP1] = t1.p();
   values[kMCP2] = t2.p();
+
+  if (fgUsedVars[kMCCosThetaStarBeam]) { // 喵
+    // For phi -> K+ K-, positive PDG code selects K+; use the fixed Cartesian beam axis.
+    ROOT::Math::Boost boostv12{v12.BoostToCM()}; // 喵
+    const auto beamMomentum = boostv12(t1.pdgCode() > 0 ? v1 : v2).Vect(); // 喵
+    values[kMCCosThetaStarBeam] = beamMomentum.Mag2() > 0. ? beamMomentum.Unit().Z() : -999.f; // 喵
+  } // 喵
 
     // Generated pair azimuth relative to the reconstructed FT0C event plane.
   if (fgUsedVars[kDeltaPhiEPFT0C]) {

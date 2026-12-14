@@ -1175,6 +1175,30 @@ void o2::aod::dqhistograms::DefineHistograms(HistogramManager* hm, const char* h
 
       const double twoPi = 2. * o2::constants::math::PI;
 
+      if (subGroupStr.Contains("beam")) { // 喵
+        // Fixed Cartesian beam axis: no event-plane input is needed for the angle.
+        hm->AddHistogram(histClass, "CosThetaStarBeam", "", false, 100, -1.0, 1.0, VarManager::kMCCosThetaStarBeam); // 喵
+
+        constexpr int nDimBeam4D = 4; // 喵
+        // Use the matched reconstructed-event centrality to match the reconstructed efficiency numerator.
+        int varsBeam4D[nDimBeam4D] = {VarManager::kMCMass, VarManager::kMCPt, VarManager::kMCCosThetaStarBeam, VarManager::kCentFT0C}; // 喵
+        int binsBeam4D[nDimBeam4D] = {100, 80, 20, 40}; // 喵
+        double xminBeam4D[nDimBeam4D] = {0.98, 0.0, -1.0, 0.0}; // 喵
+        double xmaxBeam4D[nDimBeam4D] = {1.08, 20.0, 1.0, 100.0}; // 喵
+        hm->AddHistogram(histClass, "Mass_Pt_CosThetaStarBeam_CentFT0C", "", nDimBeam4D, varsBeam4D, binsBeam4D, xminBeam4D, xmaxBeam4D, nullptr, -1, true, true); // 喵
+
+        // Generator deltaPhi uses the matched reconstructed event's FT0C plane.
+        // Enable this only in a process that fills that event's FT0C Q-vectors.
+        if (subGroupStr.Contains("beam-deltaphi")) { // 喵
+          constexpr int nDimBeam5D = 5; // 喵
+          int varsBeam5D[nDimBeam5D] = {VarManager::kMCMass, VarManager::kMCPt, VarManager::kMCCosThetaStarBeam, VarManager::kCentFT0C, VarManager::kDeltaPhiEPFT0C}; // 喵
+          int binsBeam5D[nDimBeam5D] = {100, 80, 20, 40, 4}; // 喵
+          double xminBeam5D[nDimBeam5D] = {0.98, 0.0, -1.0, 0.0, 0.0}; // 喵
+          double xmaxBeam5D[nDimBeam5D] = {1.08, 20.0, 1.0, 100.0, TMath::Pi()}; // 喵
+          hm->AddHistogram(histClass, "Mass_Pt_CosThetaStarBeam_CentFT0C_DeltaPhiEPFT0C", "", nDimBeam5D, varsBeam5D, binsBeam5D, xminBeam5D, xmaxBeam5D, nullptr, -1, true, true); // 喵
+        } // 喵
+      } // 喵
+
       if (subGroupStr.Contains("helicity")) {
         addMCPolHistograms("CosThetaHE", VarManager::kMCCosThetaHE, 100, -1., 1.);
         addMCPolHistograms("PhiHE", VarManager::kMCPhiHE, 100, 0., twoPi);
@@ -1385,6 +1409,24 @@ void o2::aod::dqhistograms::DefineHistograms(HistogramManager* hm, const char* h
         double xmaxCos4D[nDimFrame4D] = {1.08, 20.0, 1.0, 100.0};
         double xminPhi4D[nDimFrame4D] = {0.98, 0.0, 0.0, 0.0};
         double xmaxPhi4D[nDimFrame4D] = {1.08, 20.0, 2. * o2::constants::math::PI, 100.0};
+
+        if (subGroupStr.Contains("beam")) { // 喵
+          hm->AddHistogram(histClass, "CosThetaStarBeam", "", false, 100, -1.0, 1.0, VarManager::kCosThetaStarBeam); // 喵
+          hm->AddHistogram(histClass, "Cos2ThetaStarBeam_Mass", "", true, 100, 0.98, 1.08, VarManager::kMass, 100, 0.0, 1.0, VarManager::kCos2ThetaStarBeam); // 喵
+
+          int varsBeam4D[nDimFrame4D] = {VarManager::kMass, VarManager::kPt, VarManager::kCosThetaStarBeam, VarManager::kCentFT0C}; // 喵
+          hm->AddHistogram(histClass, "Mass_Pt_CosThetaStarBeam_CentFT0C", "", nDimFrame4D, varsBeam4D, binsFrame4D, xminCos4D, xmaxCos4D, nullptr, -1, true, true); // 喵
+
+          // The optional deltaPhi binning needs FT0C Q-vectors; the beam angle does not.
+          if (subGroupStr.Contains("beam-deltaphi")) { // 喵
+            constexpr int nDimBeam5D = 5; // 喵
+            int varsBeam5D[nDimBeam5D] = {VarManager::kMass, VarManager::kPt, VarManager::kCosThetaStarBeam, VarManager::kCentFT0C, VarManager::kDeltaPhiEPFT0C}; // 喵
+            int binsBeam5D[nDimBeam5D] = {100, 80, 20, 40, 4}; // 喵
+            double xminBeam5D[nDimBeam5D] = {0.98, 0.0, -1.0, 0.0, 0.0}; // 喵
+            double xmaxBeam5D[nDimBeam5D] = {1.08, 20.0, 1.0, 100.0, TMath::Pi()}; // 喵
+            hm->AddHistogram(histClass, "Mass_Pt_CosThetaStarBeam_CentFT0C_DeltaPhiEPFT0C", "", nDimBeam5D, varsBeam5D, binsBeam5D, xminBeam5D, xmaxBeam5D, nullptr, -1, true, true); // 喵
+          } // 喵
+        } // 喵
 
         if (subGroupStr.Contains("helicity")) {
           int varsCosHE4D[nDimFrame4D] = {VarManager::kMass, VarManager::kPt, VarManager::kCosThetaHE, VarManager::kCentFT0C};
